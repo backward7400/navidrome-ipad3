@@ -31,4 +31,5 @@
 - Confirmado por el usuario en el iPad: reproducción y navegación correctas.
 - Añadido `DESPLIEGUE_NAS.md` con instalación en NAS, servicio `systemd` de ejemplo (puerto `8081`, upstream local `http://127.0.0.1:4533`), verificaciones y notas de seguridad.
 - Actualizados `README.md` y `ESTADO_PROYECTO.md` con el estado de producción y el despliegue pendiente en NAS.
-- Repositorio Git local inicializado en rama `main`; remoto preparado a `git@github.com:backward7400/navidrome-ipad3.git` y pendiente de crear el repositorio vacío y autorizar la deploy key.
+- Repositorio Git local inicializado en rama `main`; remoto `git@github.com:backward7400/navidrome-ipad3.git`.
+- Repositorio publicado en GitHub con la licencia GPL-3.0 que ya existía en el commit inicial remoto; nuestra historia se rebasó encima sin sobrescribirla.
