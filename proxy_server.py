@@ -8,6 +8,7 @@ También sirve únicamente index.html como cliente web.
 import argparse
 import http.client
 import http.server
+import json
 import os
 import re
 import ssl
@@ -45,12 +46,6 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         )
         self.log_message('"%s %s %s" %s %s', self.command, path,
                          self.request_version, str(code), str(size))
-
-    def end_headers(self):
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
-        super().end_headers()
 
     def _is_proxy(self):
         prefix = self.server.prefix
@@ -100,9 +95,17 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         except OSError:
             self.send_error(404)
             return
+        marker = "<head><script>window.__NAVIDROME_PROXY__=%s;</script>" % json.dumps(self.server.prefix)
+        text = data.decode("utf-8", "replace")
+        if "<head>" in text:
+            text = text.replace("<head>", marker, 1)
+        data = text.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         if self.command != "HEAD":

@@ -736,6 +736,7 @@ window.onerror = function (msg, src, line) {
   var albumListLoading = false;
 
   function loadAlbums(reset) {
+    if (!reset && (albumListLoading || albumListDone)) return;
     view = 'albums';
     viewToken++;
     stopViewXHR();
@@ -748,7 +749,6 @@ window.onerror = function (msg, src, line) {
       setContent('<div class="section-title">Álbumes</div><div id="albumGrid" class="grid"></div>' +
         '<div id="albumMore"></div>');
     }
-    if (albumListLoading || albumListDone) return;
     albumListLoading = true;
     var moreBox = $('albumMore');
     if (moreBox) moreBox.innerHTML = '<div class="loading">Cargando…</div>';
@@ -1039,7 +1039,7 @@ window.onerror = function (msg, src, line) {
       '<div class="rowbtns" style="margin-top:24px">' +
       '<button id="btnSave" class="btn-primary">Guardar</button> ' +
       '<button id="btnLogout">Cerrar sesión</button></div>' +
-      '<div class="about">Navidrome iPad 3 · cliente ligero ES5 para iOS 8.4<br>Subtítulos: no aplica · Audio: HTML5 + MP3/AAC · Interfaz: ES5 sin dependencias</div></div>');
+      '<div class="about">Navidrome iPad 3 · cliente ligero ES5 para iOS 8.4<br>Audio: HTML5 + MP3/AAC · Interfaz: ES5 sin dependencias</div></div>');
     $('btnSave').onclick = saveSettings;
     $('btnLogout').onclick = logout;
   }
@@ -1416,7 +1416,11 @@ window.onerror = function (msg, src, line) {
 
   function boot() {
     readPrefs();
-    if (qs('proxy') === '1') {
+    var injected = (typeof window.__NAVIDROME_PROXY__ === 'string') ? window.__NAVIDROME_PROXY__ : '';
+    if (injected) {
+      state.server = location.protocol + '//' + location.host + injected;
+      savePrefs();
+    } else if (qs('proxy') === '1') {
       state.server = location.protocol + '//' + location.host + '/navidrome';
       savePrefs();
     }
