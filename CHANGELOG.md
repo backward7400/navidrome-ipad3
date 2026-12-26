@@ -1,5 +1,10 @@
 # Historial de cambios · Navidrome iPad 3
 
+## 25 de diciembre de 2026 · Pistas transcodificadas y repintado en iOS 8
+
+- `proxy_server.py`: cuando el upstream responde `200` a una petición con `Range`, o entrega el cuerpo sin `Content-Length` (pistas transcodificadas por Navidrome), el proxy lee la respuesta completa (tope 256 MB), la guarda 10 min en memoria (tope 64 MB, LRU) y la sirve como un fichero normal: `Content-Length`, `Accept-Ranges: bytes`, `206` con `Content-Range` y `416` si el rango se sale. Evita que Safari de iOS 8 reinicie en bucle las pistas transcodificadas. Las respuestas `206` y JSON siguen pasando tal cual.
+- `index.html`: `setContent()` saca y repone el contenedor de scroll (en la misma tarea, sin parpadeo) para que WebKit con `-webkit-overflow-scrolling: touch` repinte el contenido nuevo sin esperar a que el usuario haga scroll.
+
 ## 19 de diciembre de 2026 · Revisión y publicación
 
 - Revisión de código y correcciones:

@@ -578,8 +578,16 @@ window.onerror = function (msg, src, line) {
   }
 
   function setContent(html) {
-    dom.content.innerHTML = html;
-    dom.content.scrollTop = 0;
+    var c = dom.content;
+    /* iOS 8: con -webkit-overflow-scrolling:touch el HTML nuevo del contenedor
+       no se repinta hasta que el usuario scrollea. Sacar y reponer el
+       contenedor del layout (en la misma tarea, sin parpadeo visible) obliga
+       a WebKit a reconstruir la capa con el contenido nuevo. */
+    c.style.display = 'none';
+    c.innerHTML = html;
+    c.style.display = '';
+    c.scrollTop = 0;
+    void c.offsetHeight;
   }
 
   function closeDetail() {
